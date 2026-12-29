@@ -1,0 +1,57 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Head from "./Head.astro";
+import StepArt from "./StepArt.astro";
+import type { Text } from "../content/text";
+const { t } = Astro.props as { t: Text };
+
+// Screenshots are per language. A language without them gets drawings (the app speaks Korean only for now).
+// Each one is a part of the app window at its own size (scripts/capture-app.mjs), saved at 2x: shown at half its pixel
+// width, the words in it are as large as in the app. Phones get a narrower part.
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/*/step*.png", { eager: true });
+const file = (name: string) => files[`../assets/shots/${t.lang}/${name}.png`]?.default;
+const picture = async (name: string) => {
+  const source = file(name)!;
+  const image = await getImage({ src: source, width: source.width, format: "webp", quality: 90 });
+  return { src: image.src, width: Math.round(source.width / 2), height: Math.round(source.height / 2) };
+};
+const items = await Promise.all(
+  t.steps.items.map(async (step, i) => {
+    const names = [`step${i + 1}`, `step${i + 1}-narrow`].flatMap((n) => [`${n}-light`, `${n}-dark`]);
+    if (!names.every(file)) return { ...step, n: i + 1, shot: null };
+    const [light, dark, narrowLight, narrowDark] = await Promise.all(names.map(picture));
+    return { ...step, n: i + 1, shot: { light, dark, narrowLight, narrowDark } };
+  }),
+);
+const drawn = items.some((item) => !item.shot);
+---
+<section id="use" class="wrap section">
+  <Head number="01" title={t.steps.title} />
+  <div class="body wide">
+    <ol class="steps">
+      {items.map((s) => (
+        <li>
+          <span class="dot"></span>
+          <div class="say">
+            <span class="number" aria-hidden="true">0{s.n}</span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </div>
+          <div class="see">
+            {!s.shot && <StepArt t={t} step={s.n} label={s.alt[0]} />}
+            {s.shot && (
+              <picture class="frame">
+                <source media="(max-width: 720px) and (prefers-color-scheme: dark)" srcset={s.shot.narrowDark.src} width={s.shot.narrowDark.width} height={s.shot.narrowDark.height} />
+                <source media="(max-width: 720px)" srcset={s.shot.narrowLight.src} width={s.shot.narrowLight.width} height={s.shot.narrowLight.height} />
+                <source media="(prefers-color-scheme: dark)" srcset={s.shot.dark.src} width={s.shot.dark.width} height={s.shot.dark.height} />
+                <img src={s.shot.light.src} width={s.shot.light.width} height={s.shot.light.height} alt={s.alt[0]} loading="lazy" />
+              </picture>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="small">{drawn ? t.steps.drawnNote : t.steps.note}</p>
+  </div>
+</section>

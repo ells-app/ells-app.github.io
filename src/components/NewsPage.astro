@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import Head from "./Head.astro";
+import { REPO, type Text } from "../content/text";
+import { changelog } from "../lib/release";
+const { t } = Astro.props as { t: Text };
+---
+<Base t={t} path="/news/" current="news" title={`ells | ${t.news.title}`}>
+  <section class="wrap section">
+    <Head title={t.news.title} level="h1"><p>{changelog.length ? t.news.text : <a href={`${REPO}/releases`}>{t.news.none}</a>}</p></Head>
+    <div class="entries">
+      {changelog.map((entry) => (
+        <article class="entry" lang="en">
+          <time datetime={entry.date}>{entry.date}</time>
+          <div>
+            {entry.title && <h2>{entry.title}</h2>}
+            <Fragment set:html={entry.html} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

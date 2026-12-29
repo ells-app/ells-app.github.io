@@ -1,0 +1,40 @@
+---
+import Head from "./Head.astro";
+import type { Text } from "../content/text";
+const { t } = Astro.props as { t: Text };
+const f = t.features;
+const l = t.lines;
+---
+<section class="wrap section">
+  <Head number="02" title={f.title} />
+  <div class="body columns3">
+    <div>
+      <h3>{f.account.title}</h3>
+      <p>{f.account.text}</p>
+      <table class="pays">
+        <thead><tr><th scope="col">{f.account.head[0]}</th><th scope="col">{f.account.head[1]}</th></tr></thead>
+        <tbody>{f.account.rows.map(([ai, pays]) => <tr><th scope="row">{ai}</th><td>{pays}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <div><h3>{f.local.title}</h3><p>{f.local.text}</p></div>
+    <div><h3>{f.examples.title}</h3><p>{f.examples.text}</p></div>
+  </div>
+</section>
+<section class="wrap section">
+  <Head number="03" title={l.title}><p>{l.text}</p></Head>
+  <div class="body">
+    <table class="board">
+      <thead><tr><th scope="col">{l.head[0]}</th><th scope="col">{l.head[1]}</th><th scope="col">{l.head[2]}</th><th scope="col" class="length">{l.head[3]}</th></tr></thead>
+      <tbody>
+        {l.teams.map((team) => (
+          <tr>
+            <td><span class={`swatch c${team.line}`}></span></td>
+            <td class="team">{team.name}</td>
+            <td class="what">{team.text}</td>
+            <td class="length">{t.lang === "ko" ? <>{l.station} <span class="mono">{team.stations}</span></> : <><span class="mono">{team.stations}</span> {l.station}</>}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

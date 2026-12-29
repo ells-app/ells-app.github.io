@@ -1,0 +1,81 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Head from "./Head.astro";
+import Rich from "./Rich.astro";
+import DownloadButton from "./DownloadButton.astro";
+import { DOWNLOAD, VIRUSTOTAL, type Text } from "../content/text";
+import { release } from "../lib/release";
+const { t, number, level = "h2" } = Astro.props as { t: Text; number?: string; level?: "h1" | "h2" };
+const i = t.install;
+const p = i.panel;
+
+// The Windows warning, per language: src/assets/shots/<lang>/smartscreen-<lang>-<n>.png. Without them the Korean ones show.
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/*/smartscreen-*.png", { eager: true });
+const own = (n: number) => files[`../assets/shots/${t.lang}/smartscreen-${t.lang}-${n}.png`];
+const foreign = [1, 2].some((n) => !own(n));
+const shots = await Promise.all(
+  [1, 2].map(async (n) => {
+    const file = (own(n) ?? files[`../assets/shots/ko/smartscreen-ko-${n}.png`]).default;
+    return getImage({ src: file, width: file.width, format: "webp", quality: 90 });
+  }),
+);
+const command = `Get-FileHash .\\${release?.file ?? "ells-setup-*.exe"} | Format-List`;
+const date = release && new Intl.DateTimeFormat(t.lang === "ko" ? "ko-KR" : "en-US", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(release.date);
+const sha = release?.sha256;
+---
+<section id="install" class="wrap section">
+  <Head number={number} title={i.title} level={level} />
+  <div class="body install">
+    <div>
+      <ol class="how">
+        <li><span class="number" aria-hidden="true">01</span><div><h3>{i.steps.get.title}</h3><p>{i.steps.get.text}</p></div></li>
+        <li>
+          <span class="number" aria-hidden="true">02</span>
+          <div>
+            <h3>{i.steps.warning.title}</h3>
+            <p>{i.steps.warning.text}</p>
+            <div class="shots">
+              {shots.map((shot, n) => (
+                <a href={shot.src}><img src={shot.src} width={shot.attributes.width} height={shot.attributes.height} alt={i.steps.warning.shots[n]} loading="lazy" /></a>
+              ))}
+            </div>
+            {foreign && i.steps.warning.foreign && <p class="small">{i.steps.warning.foreign}</p>}
+          </div>
+        </li>
+        <li><span class="number" aria-hidden="true">03</span><div><h3>{i.steps.run.title}</h3><p>{i.steps.run.text}</p></div></li>
+        <li id="first"><span class="number" aria-hidden="true">04</span><div><h3>{i.steps.first.title}</h3><p>{i.steps.first.text}</p></div></li>
+      </ol>
+      <div class="after">
+        <h3>{i.check.title}</h3>
+        <p><Rich text={i.check.text} /></p>
+        <div class="command"><code>{command}</code><button type="button" class="copy" data-copy={command} data-done={t.copied} hidden>{t.copy}</button></div>
+      </div>
+      <div class="after"><h3>{i.remove.title}</h3><p><Rich text={i.remove.text} /></p></div>
+    </div>
+    <aside class="panel" aria-label={p.latest}>
+      {release ? (
+        <>
+          <p class="latest"><span class="small">{p.latest}</span><b>{date}</b></p>
+        </>
+      ) : (
+        <p class="dim">{p.unknown}</p>
+      )}
+      <DownloadButton label={t.download} />
+      <p class="os-note" hidden>{t.windowsOnly}</p>
+      <dl>
+        {release ? (
+          <>
+            <div><dt>{p.file}</dt><dd class="mono">{release.file}</dd></div>
+            <div><dt>{p.size}</dt><dd class="mono">{(release.bytes / 1048576).toFixed(1)} MB</dd></div>
+            {sha && <div><dt>{p.sha}</dt><dd><code title={sha}>{sha.slice(0, 4)}…{sha.slice(-4)}</code><button type="button" class="copy" data-copy={sha} data-done={t.copied} hidden>{t.copy}</button></dd></div>}
+          </>
+        ) : (
+          <div><dt>{p.file}</dt><dd><a href={DOWNLOAD}>{p.releases}</a></dd></div>
+        )}
+        <div><dt>{p.scan}</dt><dd><a href={sha ? `${VIRUSTOTAL}gui/file/${sha}` : VIRUSTOTAL}>VirusTotal</a></dd></div>
+      </dl>
+      <p class="after-list">{p.soon} <a href={`${t.prefix}/news/`}>{p.changelog}</a></p>
+    </aside>
+  </div>
+</section>

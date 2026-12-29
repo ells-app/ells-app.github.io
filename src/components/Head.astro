@@ -1,0 +1,13 @@
+---
+// The top of a section: heavy rule, number, large title.
+const { number, title, level = "h2" } = Astro.props as { number?: string; title: string | string[]; level?: "h1" | "h2" };
+const Title = level;
+const lines = [title].flat();
+---
+<div class={number ? "head" : "head no-number"}>
+  {number && <span class="number" aria-hidden="true">{number}</span>}
+  <div>
+    <Title>{lines.map((line, i) => <>{i > 0 && <br />}{line} </>)}</Title>
+    <slot />
+  </div>
+</div>

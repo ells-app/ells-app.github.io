@@ -1,0 +1,1 @@
+English screenshots go here once the app has an English interface: step1, step2, step3a and step3b as -light.png and -dark.png, and smartscreen-en-1.png and smartscreen-en-2.png. Until then the English page shows drawings and the Korean Windows warning.

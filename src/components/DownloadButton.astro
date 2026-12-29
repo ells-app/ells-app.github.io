@@ -1,0 +1,7 @@
+---
+import { DOWNLOAD } from "../content/text";
+const { label } = Astro.props as { label: string };
+---
+<a class="button" href={DOWNLOAD}>
+  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 2.2 6.5 1.3v6.2H0zM7.3 1.2 16 0v7.5H7.3zM0 8.3h6.5v6.3L0 13.7zM7.3 8.3H16V16l-8.7-1.2z" /></svg>{label}
+</a>

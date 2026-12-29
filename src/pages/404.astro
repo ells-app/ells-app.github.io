@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import Head from "../components/Head.astro";
+import { text } from "../content/text";
+const t = text.ko;
+---
+<Base t={t} title={`ells | ${t.notFound.title}`}>
+  <section class="wrap section">
+    <Head title={t.notFound.title} level="h1"><p lang="en">{text.en.notFound.title}</p></Head>
+    <p style="margin-top:24px"><a class="button" href="/">{t.notFound.back}</a></p>
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+---
+// The privacy and notices pages: short titled paragraphs between thin rules.
+import Base from "../layouts/Base.astro";
+import Head from "./Head.astro";
+import Rich from "./Rich.astro";
+import type { Text } from "../content/text";
+const { t, page } = Astro.props as { t: Text; page: "privacy" | "notices" };
+const content = t[page];
+---
+<Base t={t} path={`/${page}/`} title={`ells | ${content.title.replace(".", "")}`}>
+  <section class="wrap section">
+    <Head title={content.title} level="h1">{page === "privacy" && <p>{t.privacy.updated}</p>}</Head>
+    <div class="texts">
+      {content.items.map((item) => (
+        <div>
+          <h2>{item.title}</h2>
+          <p><Rich text={item.text} /></p>
+        </div>
+      ))}
+      <ul>{content.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

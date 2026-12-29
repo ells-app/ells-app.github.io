@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import Install from "../components/Install.astro";
+import { text } from "../content/text";
+const t = text.ko;
+---
+<Base t={t} path="/install/" current="install" title={`ells | ${t.install.title}`}>
+  <Install t={t} level="h1" />
+</Base>

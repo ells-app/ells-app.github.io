@@ -1,0 +1,141 @@
+---
+// One run of an example team, played once: the draft goes in, the score is 72, the work goes back to the critique,
+// the second score is 88 and the result comes out. The rules are in MOTION.md. The page as written is the last
+// picture; the animation only exists for visitors who have not asked for less motion.
+import type { Text } from "../content/text";
+import Mark from "./Mark.astro";
+const { t } = Astro.props as { t: Text };
+const m = t.map;
+const colors = [1, 3, 3, 3, 2];
+
+// When each picture starts, in seconds.
+const AT = [0, 0.7, 1.4, 2.1, 2.9, 4.0, 4.7, 5.5, 6.3];
+const TOTAL = 7.2;
+const [WAIT, RUN, DONE] = [0, 1, 2];
+const STATE = [
+  [DONE, RUN, WAIT, WAIT, WAIT],
+  [DONE, DONE, RUN, WAIT, WAIT],
+  [DONE, DONE, DONE, RUN, WAIT],
+  [DONE, DONE, DONE, DONE, WAIT], // 72
+  [DONE, RUN, WAIT, WAIT, WAIT], // back to the critique
+  [DONE, DONE, RUN, WAIT, WAIT],
+  [DONE, DONE, DONE, RUN, WAIT],
+  [DONE, DONE, DONE, DONE, WAIT], // 88
+  [DONE, DONE, DONE, DONE, DONE],
+];
+// What is written under each station, and which of those lines each picture shows.
+const metas = [
+  [[m.workers[0]]],
+  ...[1, 2].map((i) => [[m.workers[i]], [m.workers[i], m.running], [m.workers[i], m.seconds[i]]]),
+  [[m.workers[3]], [m.workers[3], m.running], [m.workers[3], m.points(m.scores[0])], [m.workers[3], m.points(m.scores[1])]],
+  [[m.workers[4]], [m.workers[4]]],
+];
+const WRITTEN = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [1, 2, 2, 2, 1, 2, 2, 2, 2],
+  [0, 1, 2, 2, 0, 1, 2, 2, 2],
+  [0, 0, 1, 2, 2, 2, 1, 3, 3], // 72 stays written until the second score starts
+  [0, 0, 0, 0, 0, 0, 0, 0, 1],
+];
+const statuses = [m.now(2), m.now(3), m.now(4), m.scored(m.scores[0]), m.back, m.now(3), m.now(4), m.scored(m.scores[1]), m.done];
+const LAST = AT.length - 1;
+
+const percent = (seconds: number) => `${((seconds * 100) / TOTAL).toFixed(2)}%`;
+let css = "";
+const track = (name: string, values: string[]) => {
+  const frames = values.map((value, i) => `${percent(AT[i])}{${value}}`).join("");
+  css += `.${name}{${values[LAST]}}@keyframes ${name}{${frames}100%{${values[LAST]}}}`;
+  css += `@media (prefers-reduced-motion:no-preference){.${name}{animation:${name} ${TOTAL}s step-end both}}`;
+};
+const visible = (on: boolean) => `visibility:${on ? "visible" : "hidden"}`;
+const faint = "color-mix(in srgb,var(--c) 40%,var(--bg))";
+const lamp = [
+  `background-color:var(--bg);border-color:${faint};box-shadow:0 0 0 0 transparent`,
+  "background-color:var(--bg);border-color:var(--c);box-shadow:0 0 0 9px color-mix(in srgb,var(--c) 18%,transparent)",
+  "background-color:var(--c);border-color:var(--c);box-shadow:0 0 0 0 transparent",
+];
+for (const i of [1, 2, 3, 4]) {
+  track(`lamp${i}`, STATE.map((s) => lamp[s[i]]));
+  track(`segment${i}`, STATE.map((s) => `opacity:${s[i] === WAIT ? 0.28 : 1}`));
+  track(`name${i}`, STATE.map((s) => `color:var(${s[i] === WAIT ? "--faint" : "--ink"})`));
+  metas[i].forEach((_, v) => track(`meta${i}-${v}`, WRITTEN[i].map((w) => visible(w === v))));
+}
+statuses.forEach((_, n) => track(`status${n}`, statuses.map((__, i) => visible(i === n))));
+track("result", AT.map((_, i) => visible(i === LAST)));
+track("returning", AT.map((_, i) => `border-color:${i === 3 || i === 4 ? "var(--line-3)" : "color-mix(in srgb,var(--line-3) 55%,var(--bg))"}`));
+// The dot that rides the dashed line back, during the fifth picture only.
+css += `@keyframes ride{0%,${percent(AT[4] - 0.01)}{opacity:0;left:100%;top:100%}${percent(AT[4])}{opacity:1;left:100%;top:100%}${percent(AT[4] + 0.25)}{left:100%;top:0}${percent(AT[4] + 0.85)}{left:0;top:0}${percent(AT[5] - 0.02)}{opacity:1;left:0;top:100%}${percent(AT[5])},100%{opacity:0;left:0;top:100%}}`;
+css += `@media (prefers-reduced-motion:no-preference){.rider{animation:ride ${TOTAL}s linear both}}`;
+---
+<figure class="routemap">
+  <figcaption><span><Mark /><b>{m.caption}</b></span><span>{m.note}</span></figcaption>
+  <div class="slip in"><b>{m.given.label}<em>{m.example}</em></b>{m.given.lines.map((line) => <span>{line}</span>)}</div>
+  <div class="board-area" role="img" aria-label={m.alt}>
+    <div class="loop returning" aria-hidden="true"><span>{m.loop}</span><i class="rider"></i></div>
+    <ol aria-hidden="true">
+      {m.stations.map((name, i) => (
+        <li class={`c${colors[i]}`}>
+          {i > 0 && <i class={`segment segment${i}`}></i>}
+          <span class={i === 0 ? "lamp full" : `lamp lamp${i}`}></span>
+          <b class={i === 0 ? "" : `name${i}`}>{name}</b>
+          <span class="meta">
+            {metas[i].map((lines, v) => <span class={i === 0 ? "" : `meta${i}-${v}`}>{lines.map((line, n) => <>{n > 0 && <br />}{line}</>)}</span>)}
+          </span>
+          {i === 3 && <span class="loop-short">{m.loopShort}</span>}
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="slip out result">
+    <b>{m.taken.label}<em>{m.example} · {m.points(m.scores[1])}</em></b>
+    {m.taken.lines.map((line) => <span>{line}</span>)}
+  </div>
+  <div class="status">
+    <span class="now" aria-hidden="true">{m.team}<span class="stack">{statuses.map((status, n) => <span class={`status${n}`}>{status}</span>)}</span></span>
+    <span class="end"><span>{m.account}</span><button type="button" class="replay" hidden>{m.replay}</button></span>
+  </div>
+</figure>
+<style is:inline set:html={css}></style>
+<style is:global>
+  .routemap { margin: 56px 0 0; border: 1px solid var(--rule); }
+  .routemap figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 16px; border-bottom: 1px solid var(--rule); font-size: 12.5px; color: var(--dim); }
+  .routemap figcaption > span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+  .routemap figcaption svg { width: 14px; height: 14px; }
+  .board-area { position: relative; padding: 0 16px; }
+  .slip { display: flex; flex-direction: column; width: min(100% - 32px, 270px); padding: 8px 12px; border: 1px solid var(--rule); font-size: 12.5px; line-height: 1.55; color: var(--dim); }
+  .slip b { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); font-size: 12px; }
+  .slip em { font-style: normal; font-weight: 400; color: var(--dim); }
+  .slip.in { margin: 20px 16px 16px; }
+  .slip.out { margin: 16px 16px 20px auto; }
+  .routemap ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 60px 0 0; list-style: none; }
+  .routemap li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .segment { position: absolute; top: 10px; right: 50%; width: 100%; height: 8px; background: var(--c); }
+  .lamp { position: relative; z-index: 1; width: 28px; height: 28px; border: 6px solid var(--c); border-radius: 50%; background-color: var(--bg); }
+  .lamp.full { background-color: var(--c); }
+  .routemap li b { margin-top: 14px; font-size: 15px; line-height: 1.4; }
+  .meta { display: grid; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
+  .meta > span { grid-area: 1 / 1; }
+  /* From the middle of the critique (second of five) to the middle of the score (fourth). */
+  .loop { position: absolute; left: calc(16px + (100% - 32px) * .3); right: calc(16px + (100% - 32px) * .3); top: 28px; height: 32px; border: 3px dashed var(--line-3); border-bottom: 0; }
+  .loop span { position: absolute; left: -40px; right: -40px; top: -30px; text-align: center; font-size: 13px; color: var(--dim); }
+  .rider { position: absolute; z-index: 2; width: 13px; height: 13px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--line-3); opacity: 0; }
+  .loop-short { display: none; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin: 0 16px; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 13px; color: var(--dim); }
+  .now { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+  .stack { display: grid; }
+  .stack > span { grid-area: 1 / 1; }
+  .end { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-left: auto; }
+  .replay { min-height: 32px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 0; background: none; color: var(--ink); font: 700 12.5px "Noto Sans KR", system-ui, sans-serif; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { .replay { display: none !important; } }
+  @media (max-width: 720px) {
+    .routemap { margin-top: 40px; }
+    .loop { display: none; }
+    .routemap ol { grid-template-columns: minmax(0, 1fr); padding-top: 0; row-gap: 20px; }
+    .routemap li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; align-content: start; min-height: 66px; text-align: left; }
+    .lamp { grid-row: 1 / span 3; }
+    .segment { top: auto; bottom: calc(100% - 14px); right: auto; left: 10px; width: 8px; height: calc(100% + 20px); }
+    .routemap li b { margin-top: 2px; }
+    .meta { justify-items: start; }
+    .loop-short { display: block; grid-column: 2; font-size: 12.5px; font-weight: 700; color: var(--dim); }
+  }
+</style>

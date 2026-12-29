@@ -1,0 +1,6 @@
+---
+// File names and paths are set in the fixed-width font, which draws the backslash as a backslash.
+const { text } = Astro.props as { text: string };
+const parts = text.split(/(%APPDATA%\\ells|SHA256SUMS\.txt)/);
+---
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
