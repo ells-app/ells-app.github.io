@@ -130,7 +130,7 @@ const ko = {
         foreign: "",
       },
       run: { title: "실행.", text: "내 계정에만 설치되며 관리자 권한이 필요 없습니다. 바탕 화면이나 시작 메뉴에서 ells를 엽니다." },
-      first: { title: "처음 할 일.", text: "예시 팀을 열고 정거장마다 AI를 '모의 실행'으로 바꿔 한 번 실행합니다. 요금 없이 일의 흐름을 볼 수 있습니다." },
+      first: { title: "처음 할 일.", text: "예시 팀에서 '모의 실행으로 한 번 돌려 보기'를 누릅니다. AI 계정이나 요금 없이 일의 흐름을 볼 수 있습니다." },
     },
     check: {
       title: "파일 확인.",
@@ -251,7 +251,7 @@ const en: Text = {
     title: ["Put a team of", "AIs to work."],
     lead: "Give each station an AI and connect them with lines. Each one picks up where the last one finished. It runs on your PC, with your own AI accounts.",
     learn: "See how it works",
-    appLanguage: "The app's screens are Korean only for now.",
+    appLanguage: "",
   },
   map: {
     caption: "A run",
@@ -279,11 +279,11 @@ const en: Text = {
   steps: {
     title: "Three steps make a team.",
     note: "Made-up data in practice mode.",
-    drawnNote: "The app is in Korean for now. English UI is planned.",
+    drawnNote: "Simple drawings of the screens.",
     items: [
-      { name: "Place stations.", text: "Add one station for each job, and write down which AI does what.", alt: ["Drawing of the editor: the critique station is selected and its settings are open on the right"] },
-      { name: "Connect lines.", text: "Lines set the order. A line can also go back when the score is too low.", alt: ["Drawing of five stations joined by lines, with a line going back from the score to the critique"] },
-      { name: "Run.", text: "Press run and the AIs work in turn. When they finish, the result document is at the top.", alt: ["Drawing of a run: two stations done and the rewrite running, then the finished text"] },
+      { name: "Place stations.", text: "Add one station for each job, and write down which AI does what.", alt: ["The editor: the critique station is selected and its settings are open on the right"] },
+      { name: "Connect lines.", text: "Lines set the order. A line can also go back when the score is too low.", alt: ["The line map: five stations joined by lines, with a line going back from the score to the critique"] },
+      { name: "Run.", text: "Press run and the AIs work in turn. When they finish, the result document is at the top.", alt: ["A finished run: the result text at the top and every station of the line map done below"] },
     ],
   },
   art: {
@@ -348,7 +348,7 @@ const en: Text = {
         foreign: "Screens shown from Korean Windows.",
       },
       run: { title: "Run it.", text: "It installs for your account only and needs no administrator rights. Start ells from the desktop or the Start menu." },
-      first: { title: "First thing to do.", text: "Open an example team, set the AI of each station to practice mode (모의 실행) and run it once. It costs nothing and shows how the work flows." },
+      first: { title: "First thing to do.", text: "Open an example team, and press “Try once in practice mode”. It needs no AI account, costs nothing and shows how the work flows." },
     },
     check: {
       title: "Check the file.",

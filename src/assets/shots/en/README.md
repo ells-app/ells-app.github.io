@@ -1,1 +1,1 @@
-English screenshots go here once the app has an English interface: step1, step2, step3a and step3b as -light.png and -dark.png, and smartscreen-en-1.png and smartscreen-en-2.png. Until then the English page shows drawings and the Korean Windows warning.
+English screenshots (scripts/capture-app.mjs): step1, step2 and step3, each also -narrow, as -light.png and -dark.png. The Windows warning pictures (smartscreen-en-1.png and -2.png) are not taken yet, so the English page shows the Korean ones.

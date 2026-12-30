@@ -6,7 +6,7 @@ import StepArt from "./StepArt.astro";
 import type { Text } from "../content/text";
 const { t } = Astro.props as { t: Text };
 
-// Screenshots are per language. A language without them gets drawings (the app speaks Korean only for now).
+// Screenshots are per language. A language without them gets drawings.
 // Each one is a part of the app window at its own size (scripts/capture-app.mjs), saved at 2x: shown at half its pixel
 // width, the words in it are as large as in the app. Phones get a narrower part.
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/*/step*.png", { eager: true });
