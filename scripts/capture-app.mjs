@@ -11,7 +11,7 @@ const site = path.resolve(import.meta.dirname, "..");
 const app = path.resolve(site, process.env.ELLS_APP_DIR ?? "../agentloom");
 const LANGUAGES = {
   ko: {
-    templates: [], lineMap: "노선도로 보기", team: "글 다듬기 팀",
+    templates: [], lineMap: "노선도로 보기", cards: "카드로 편집", team: "글 다듬기 팀",
     replies: {
       critic: ["첫 문장이 길어요. 주장 하나만 남기고 나누면 읽기 쉬워져요."],
       rewrite: ["# 고친 글\n\n빛의 색은 식물이 자라는 속도를 바꿔요. 같은 조건에서 세 번 재어 보니 빨간빛에서 가장 빨리 자랐어요."],
@@ -20,7 +20,7 @@ const LANGUAGES = {
     draft: "빛 색에 따라 식물 자라는 게 달랐음. 빨간빛이 제일 빨랐던 것 같음.",
   },
   en: {
-    templates: ["en"], lineMap: "View line map", team: "Writing polish team",
+    templates: ["en"], lineMap: "View line map", cards: "Edit as cards", team: "Writing polish team",
     replies: {
       critic: ["The first sentence is long. Keep one claim and split the rest."],
       rewrite: ["# Revised text\n\nThe colour of light changes how fast a plant grows. Measured three times under the same conditions, it grew fastest in red light."],
@@ -136,6 +136,8 @@ try {
 
     // 01: one station picked with a real click, its settings open on the right.
     await editor();
+    await run(`[...document.querySelectorAll('button')].find((e) => e.innerText.trim() === ${JSON.stringify(words.cards)}).click()`);
+    await sleep(1200);
     const card = center(await box('.react-flow__node[data-id="critic"]'));
     await mouse("mousePressed", card.x, card.y);
     await mouse("mouseReleased", card.x, card.y);
